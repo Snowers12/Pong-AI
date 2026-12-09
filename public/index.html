@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pong — Mi primer juego con Node.js</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="header">
+        <div>
+          <p class="badge">NODE.JS + HTML5 CANVAS</p>
+          <h1>PONG</h1>
+        </div>
+
+        <div class="controls-bar">
+          <div class="control-group">
+            <label for="mode-select">Modo</label>
+            <select id="mode-select">
+              <option value="1p" selected>1 Jugador (vs IA)</option>
+              <option value="2p">2 Jugadores (Local)</option>
+            </select>
+          </div>
+
+          <div class="control-group" id="difficulty-group">
+            <label for="difficulty-select">Dificultad</label>
+            <select id="difficulty-select">
+              <option value="easy">Fácil</option>
+              <option value="normal" selected>Normal</option>
+              <option value="hard">Difícil</option>
+            </select>
+          </div>
+
+          <button id="sound-btn" type="button" class="btn btn-secondary" aria-pressed="true">
+            Sonido: ON
+          </button>
+          <button id="pause-btn" type="button" class="btn btn-secondary">
+            Pausar
+          </button>
+          <button id="restart-btn" type="button" class="btn btn-primary">
+            Reiniciar
+          </button>
+        </div>
+      </header>
+
+      <section class="scoreboard" aria-label="Marcador">
+        <div class="score-card player-left">
+          <span class="score-label" id="left-label">JUGADOR 1</span>
+          <span class="score-value" id="left-score">0</span>
+        </div>
+        <div class="score-target">Primero a <strong>7</strong></div>
+        <div class="score-card player-right">
+          <span class="score-label" id="right-label">IA</span>
+          <span class="score-value" id="right-score">0</span>
+        </div>
+      </section>
+
+      <section class="stage">
+        <canvas id="pong-canvas" width="900" height="540" aria-label="Tablero de Pong"></canvas>
+
+        <div id="overlay" class="overlay">
+          <div class="overlay-card">
+            <h2 id="overlay-title">¡Listo para jugar!</h2>
+            <p id="overlay-subtitle">
+              Usa <strong>W / S</strong> o las flechas <strong>↑ / ↓</strong> (o el ratón) para mover tu paleta.
+            </p>
+            <button id="start-btn" type="button" class="btn btn-primary btn-large">
+              Comenzar partida
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <footer class="help-bar">
+        <span id="controls-hint">
+          <strong>1 Jugador:</strong> W/S, ↑/↓ o ratón &nbsp;•&nbsp;
+          <strong>Pausa:</strong> Espacio &nbsp;•&nbsp;
+          <strong>Reiniciar:</strong> R
+        </span>
+      </footer>
+    </main>
+
+    <script type="module" src="/game.js"></script>
+  </body>
+</html>

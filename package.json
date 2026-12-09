@@ -1,0 +1,10 @@
+{
+  "name": "pong-nodejs",
+  "version": "1.0.0",
+  "description": "Mi primer juego de Pong creado con Node.js para jugar en el navegador",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
