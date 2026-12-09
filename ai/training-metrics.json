@@ -1,0 +1,1261 @@
+{
+  "metadata": {
+    "algorithm": "Double DQN (Huber loss + Adam + Polyak target + curriculum & self-play)",
+    "episodes": 900,
+    "totalSteps": 313680,
+    "seed": 42,
+    "durationSeconds": 167.22,
+    "trainedAt": "2026-12-09T04:07:05.317Z",
+    "benchmark": [
+      {
+        "difficulty": "easy",
+        "matches": 30,
+        "winRate": 1,
+        "avgScore": "7.0-0.5",
+        "avgHitsPerMatch": 39
+      },
+      {
+        "difficulty": "normal",
+        "matches": 30,
+        "winRate": 1,
+        "avgScore": "7.0-0.6",
+        "avgHitsPerMatch": 63.8
+      },
+      {
+        "difficulty": "hard",
+        "matches": 30,
+        "winRate": 0.8667,
+        "avgScore": "5.7-1.5",
+        "avgHitsPerMatch": 180.3
+      }
+    ]
+  },
+  "evaluations": [
+    {
+      "episode": 100,
+      "totalSteps": 12118,
+      "epsilon": 0.853,
+      "avgTrainReward": -4.46,
+      "avgTrainHits": 0.53,
+      "suite": [
+        {
+          "difficulty": "easy",
+          "matches": 15,
+          "matchWins": 2,
+          "winRate": 0.13333333333333333,
+          "avgScoreFor": 2.8666666666666667,
+          "avgScoreAgainst": 6.866666666666666,
+          "avgHitsPerMatch": 18.333333333333332
+        },
+        {
+          "difficulty": "normal",
+          "matches": 15,
+          "matchWins": 0,
+          "winRate": 0,
+          "avgScoreFor": 0.06666666666666667,
+          "avgScoreAgainst": 7,
+          "avgHitsPerMatch": 16.6
+        },
+        {
+          "difficulty": "hard",
+          "matches": 15,
+          "matchWins": 0,
+          "winRate": 0,
+          "avgScoreFor": 0,
+          "avgScoreAgainst": 7,
+          "avgHitsPerMatch": 16.4
+        }
+      ]
+    },
+    {
+      "episode": 200,
+      "totalSteps": 30543,
+      "epsilon": 0.705,
+      "avgTrainReward": -2.75,
+      "avgTrainHits": 1.22,
+      "suite": [
+        {
+          "difficulty": "easy",
+          "matches": 15,
+          "matchWins": 7,
+          "winRate": 0.4666666666666667,
+          "avgScoreFor": 5.333333333333333,
+          "avgScoreAgainst": 5.733333333333333,
+          "avgHitsPerMatch": 27.266666666666666
+        },
+        {
+          "difficulty": "normal",
+          "matches": 15,
+          "matchWins": 0,
+          "winRate": 0,
+          "avgScoreFor": 1.4666666666666666,
+          "avgScoreAgainst": 7,
+          "avgHitsPerMatch": 34.06666666666667
+        },
+        {
+          "difficulty": "hard",
+          "matches": 15,
+          "matchWins": 0,
+          "winRate": 0,
+          "avgScoreFor": 0.13333333333333333,
+          "avgScoreAgainst": 7,
+          "avgHitsPerMatch": 32.93333333333333
+        }
+      ]
+    },
+    {
+      "episode": 300,
+      "totalSteps": 55099,
+      "epsilon": 0.557,
+      "avgTrainReward": -3.31,
+      "avgTrainHits": 1.8,
+      "suite": [
+        {
+          "difficulty": "easy",
+          "matches": 15,
+          "matchWins": 8,
+          "winRate": 0.5333333333333333,
+          "avgScoreFor": 6.066666666666666,
+          "avgScoreAgainst": 5.266666666666667,
+          "avgHitsPerMatch": 36.46666666666667
+        },
+        {
+          "difficulty": "normal",
+          "matches": 15,
+          "matchWins": 13,
+          "winRate": 0.8666666666666667,
+          "avgScoreFor": 6.533333333333333,
+          "avgScoreAgainst": 4.466666666666667,
+          "avgHitsPerMatch": 78.86666666666666
+        },
+        {
+          "difficulty": "hard",
+          "matches": 15,
+          "matchWins": 4,
+          "winRate": 0.26666666666666666,
+          "avgScoreFor": 3.8,
+          "avgScoreAgainst": 6.333333333333333,
+          "avgHitsPerMatch": 84.13333333333334
+        }
+      ]
+    },
+    {
+      "episode": 400,
+      "totalSteps": 97589,
+      "epsilon": 0.409,
+      "avgTrainReward": -0.67,
+      "avgTrainHits": 4.11,
+      "suite": [
+        {
+          "difficulty": "easy",
+          "matches": 15,
+          "matchWins": 14,
+          "winRate": 0.9333333333333333,
+          "avgScoreFor": 6.933333333333334,
+          "avgScoreAgainst": 2.6,
+          "avgHitsPerMatch": 36.266666666666666
+        },
+        {
+          "difficulty": "normal",
+          "matches": 15,
+          "matchWins": 13,
+          "winRate": 0.8666666666666667,
+          "avgScoreFor": 6.8,
+          "avgScoreAgainst": 4.133333333333334,
+          "avgHitsPerMatch": 69.93333333333334
+        },
+        {
+          "difficulty": "hard",
+          "matches": 15,
+          "matchWins": 3,
+          "winRate": 0.2,
+          "avgScoreFor": 4.333333333333333,
+          "avgScoreAgainst": 6.6,
+          "avgHitsPerMatch": 120.66666666666667
+        }
+      ]
+    },
+    {
+      "episode": 500,
+      "totalSteps": 160883,
+      "epsilon": 0.261,
+      "avgTrainReward": 3.17,
+      "avgTrainHits": 6.9,
+      "suite": [
+        {
+          "difficulty": "easy",
+          "matches": 15,
+          "matchWins": 15,
+          "winRate": 1,
+          "avgScoreFor": 7,
+          "avgScoreAgainst": 0.8666666666666667,
+          "avgHitsPerMatch": 41.8
+        },
+        {
+          "difficulty": "normal",
+          "matches": 15,
+          "matchWins": 15,
+          "winRate": 1,
+          "avgScoreFor": 7,
+          "avgScoreAgainst": 1.0666666666666667,
+          "avgHitsPerMatch": 70.2
+        },
+        {
+          "difficulty": "hard",
+          "matches": 15,
+          "matchWins": 14,
+          "winRate": 0.9333333333333333,
+          "avgScoreFor": 5.8,
+          "avgScoreAgainst": 1.2666666666666666,
+          "avgHitsPerMatch": 184.2
+        }
+      ]
+    },
+    {
+      "episode": 600,
+      "totalSteps": 219995,
+      "epsilon": 0.113,
+      "avgTrainReward": 3.69,
+      "avgTrainHits": 6.61,
+      "suite": [
+        {
+          "difficulty": "easy",
+          "matches": 15,
+          "matchWins": 11,
+          "winRate": 0.7333333333333333,
+          "avgScoreFor": 5.933333333333334,
+          "avgScoreAgainst": 4.6,
+          "avgHitsPerMatch": 40.666666666666664
+        },
+        {
+          "difficulty": "normal",
+          "matches": 15,
+          "matchWins": 10,
+          "winRate": 0.6666666666666666,
+          "avgScoreFor": 6.2,
+          "avgScoreAgainst": 5.266666666666667,
+          "avgHitsPerMatch": 87.26666666666667
+        },
+        {
+          "difficulty": "hard",
+          "matches": 15,
+          "matchWins": 1,
+          "winRate": 0.06666666666666667,
+          "avgScoreFor": 2,
+          "avgScoreAgainst": 6.6,
+          "avgHitsPerMatch": 163.2
+        }
+      ]
+    },
+    {
+      "episode": 700,
+      "totalSteps": 260170,
+      "epsilon": 0.04,
+      "avgTrainReward": 1.4,
+      "avgTrainHits": 4.2,
+      "suite": [
+        {
+          "difficulty": "easy",
+          "matches": 15,
+          "matchWins": 0,
+          "winRate": 0,
+          "avgScoreFor": 0.8,
+          "avgScoreAgainst": 7,
+          "avgHitsPerMatch": 3.8666666666666667
+        },
+        {
+          "difficulty": "normal",
+          "matches": 15,
+          "matchWins": 0,
+          "winRate": 0,
+          "avgScoreFor": 0.2,
+          "avgScoreAgainst": 7,
+          "avgHitsPerMatch": 5.6
+        },
+        {
+          "difficulty": "hard",
+          "matches": 15,
+          "matchWins": 0,
+          "winRate": 0,
+          "avgScoreFor": 0,
+          "avgScoreAgainst": 7,
+          "avgHitsPerMatch": 6.266666666666667
+        }
+      ]
+    },
+    {
+      "episode": 800,
+      "totalSteps": 282728,
+      "epsilon": 0.04,
+      "avgTrainReward": -1.56,
+      "avgTrainHits": 1.72,
+      "suite": [
+        {
+          "difficulty": "easy",
+          "matches": 15,
+          "matchWins": 1,
+          "winRate": 0.06666666666666667,
+          "avgScoreFor": 1.2666666666666666,
+          "avgScoreAgainst": 6.933333333333334,
+          "avgHitsPerMatch": 6.266666666666667
+        },
+        {
+          "difficulty": "normal",
+          "matches": 15,
+          "matchWins": 0,
+          "winRate": 0,
+          "avgScoreFor": 0.13333333333333333,
+          "avgScoreAgainst": 7,
+          "avgHitsPerMatch": 8.666666666666666
+        },
+        {
+          "difficulty": "hard",
+          "matches": 15,
+          "matchWins": 0,
+          "winRate": 0,
+          "avgScoreFor": 0,
+          "avgScoreAgainst": 7,
+          "avgHitsPerMatch": 7.8
+        }
+      ]
+    },
+    {
+      "episode": 900,
+      "totalSteps": 313680,
+      "epsilon": 0.04,
+      "avgTrainReward": 0.04,
+      "avgTrainHits": 2.88,
+      "suite": [
+        {
+          "difficulty": "easy",
+          "matches": 15,
+          "matchWins": 1,
+          "winRate": 0.06666666666666667,
+          "avgScoreFor": 2.4,
+          "avgScoreAgainst": 6.866666666666666,
+          "avgHitsPerMatch": 16.2
+        },
+        {
+          "difficulty": "normal",
+          "matches": 15,
+          "matchWins": 0,
+          "winRate": 0,
+          "avgScoreFor": 0.3333333333333333,
+          "avgScoreAgainst": 7,
+          "avgHitsPerMatch": 15.6
+        },
+        {
+          "difficulty": "hard",
+          "matches": 15,
+          "matchWins": 0,
+          "winRate": 0,
+          "avgScoreFor": 0.2,
+          "avgScoreAgainst": 7,
+          "avgHitsPerMatch": 20.133333333333333
+        }
+      ]
+    }
+  ],
+  "recentEpisodes": [
+    {
+      "episode": 801,
+      "reward": 5.745,
+      "hits": 1,
+      "scoredBy": "right",
+      "opponent": "self-play",
+      "epsilon": 0.04,
+      "avgLoss": 0.02566
+    },
+    {
+      "episode": 802,
+      "reward": -4.287,
+      "hits": 1,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.02618
+    },
+    {
+      "episode": 803,
+      "reward": -3.578,
+      "hits": 2,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.02229
+    },
+    {
+      "episode": 804,
+      "reward": 4.995,
+      "hits": 0,
+      "scoredBy": "right",
+      "opponent": "self-play",
+      "epsilon": 0.04,
+      "avgLoss": 0.02898
+    },
+    {
+      "episode": 805,
+      "reward": -5.052,
+      "hits": 0,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.01218
+    },
+    {
+      "episode": 806,
+      "reward": -5.051,
+      "hits": 0,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.01732
+    },
+    {
+      "episode": 807,
+      "reward": 5.823,
+      "hits": 1,
+      "scoredBy": "right",
+      "opponent": "self-play",
+      "epsilon": 0.04,
+      "avgLoss": 0.01585
+    },
+    {
+      "episode": 808,
+      "reward": 5.812,
+      "hits": 1,
+      "scoredBy": "right",
+      "opponent": "self-play",
+      "epsilon": 0.04,
+      "avgLoss": 0.02161
+    },
+    {
+      "episode": 809,
+      "reward": -3.46,
+      "hits": 2,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.01802
+    },
+    {
+      "episode": 810,
+      "reward": -5.054,
+      "hits": 0,
+      "scoredBy": "left",
+      "opponent": "self-play",
+      "epsilon": 0.04,
+      "avgLoss": 0.01817
+    },
+    {
+      "episode": 811,
+      "reward": -5.111,
+      "hits": 0,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.02054
+    },
+    {
+      "episode": 812,
+      "reward": -2.631,
+      "hits": 3,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.02119
+    },
+    {
+      "episode": 813,
+      "reward": -4.291,
+      "hits": 1,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.02062
+    },
+    {
+      "episode": 814,
+      "reward": 4.979,
+      "hits": 0,
+      "scoredBy": "right",
+      "opponent": "self-play",
+      "epsilon": 0.04,
+      "avgLoss": 0.0187
+    },
+    {
+      "episode": 815,
+      "reward": -3.291,
+      "hits": 2,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.02227
+    },
+    {
+      "episode": 816,
+      "reward": -5.547,
+      "hits": 0,
+      "scoredBy": "left",
+      "opponent": "self-play",
+      "epsilon": 0.04,
+      "avgLoss": 0.01486
+    },
+    {
+      "episode": 817,
+      "reward": 4.986,
+      "hits": 0,
+      "scoredBy": "right",
+      "opponent": "self-play",
+      "epsilon": 0.04,
+      "avgLoss": 0.01667
+    },
+    {
+      "episode": 818,
+      "reward": 5.919,
+      "hits": 1,
+      "scoredBy": "right",
+      "opponent": "self-play",
+      "epsilon": 0.04,
+      "avgLoss": 0.01573
+    },
+    {
+      "episode": 819,
+      "reward": -5.218,
+      "hits": 0,
+      "scoredBy": "left",
+      "opponent": "self-play",
+      "epsilon": 0.04,
+      "avgLoss": 0.03894
+    },
+    {
+      "episode": 820,
+      "reward": -2.511,
+      "hits": 3,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.02453
+    },
+    {
+      "episode": 821,
+      "reward": -3.932,
+      "hits": 2,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.02162
+    },
+    {
+      "episode": 822,
+      "reward": -5.579,
+      "hits": 0,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.02329
+    },
+    {
+      "episode": 823,
+      "reward": -2.5,
+      "hits": 3,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.02261
+    },
+    {
+      "episode": 824,
+      "reward": 1.805,
+      "hits": 8,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.02131
+    },
+    {
+      "episode": 825,
+      "reward": 5.947,
+      "hits": 1,
+      "scoredBy": "right",
+      "opponent": "self-play",
+      "epsilon": 0.04,
+      "avgLoss": 0.01901
+    },
+    {
+      "episode": 826,
+      "reward": 4.982,
+      "hits": 0,
+      "scoredBy": "right",
+      "opponent": "self-play",
+      "epsilon": 0.04,
+      "avgLoss": 0.00965
+    },
+    {
+      "episode": 827,
+      "reward": -5.147,
+      "hits": 0,
+      "scoredBy": "left",
+      "opponent": "self-play",
+      "epsilon": 0.04,
+      "avgLoss": 0.02275
+    },
+    {
+      "episode": 828,
+      "reward": -1.126,
+      "hits": 5,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.01784
+    },
+    {
+      "episode": 829,
+      "reward": -2.03,
+      "hits": 4,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.02438
+    },
+    {
+      "episode": 830,
+      "reward": -1.025,
+      "hits": 5,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.02136
+    },
+    {
+      "episode": 831,
+      "reward": 5.772,
+      "hits": 1,
+      "scoredBy": "right",
+      "opponent": "self-play",
+      "epsilon": 0.04,
+      "avgLoss": 0.01651
+    },
+    {
+      "episode": 832,
+      "reward": -4.284,
+      "hits": 1,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.02845
+    },
+    {
+      "episode": 833,
+      "reward": -5.045,
+      "hits": 0,
+      "scoredBy": "left",
+      "opponent": "self-play",
+      "epsilon": 0.04,
+      "avgLoss": 0.01289
+    },
+    {
+      "episode": 834,
+      "reward": 4.958,
+      "hits": 0,
+      "scoredBy": "right",
+      "opponent": "self-play",
+      "epsilon": 0.04,
+      "avgLoss": 0.02546
+    },
+    {
+      "episode": 835,
+      "reward": -1.741,
+      "hits": 4,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.02157
+    },
+    {
+      "episode": 836,
+      "reward": 0.249,
+      "hits": 6,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.02021
+    },
+    {
+      "episode": 837,
+      "reward": -5.052,
+      "hits": 0,
+      "scoredBy": "left",
+      "opponent": "self-play",
+      "epsilon": 0.04,
+      "avgLoss": 0.0175
+    },
+    {
+      "episode": 838,
+      "reward": 0.139,
+      "hits": 6,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.02292
+    },
+    {
+      "episode": 839,
+      "reward": 5.864,
+      "hits": 1,
+      "scoredBy": "right",
+      "opponent": "self-play",
+      "epsilon": 0.04,
+      "avgLoss": 0.02202
+    },
+    {
+      "episode": 840,
+      "reward": -3.484,
+      "hits": 2,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.02549
+    },
+    {
+      "episode": 841,
+      "reward": -2.64,
+      "hits": 3,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.02019
+    },
+    {
+      "episode": 842,
+      "reward": -1.868,
+      "hits": 4,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.02268
+    },
+    {
+      "episode": 843,
+      "reward": -1.143,
+      "hits": 5,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.02087
+    },
+    {
+      "episode": 844,
+      "reward": 0.08,
+      "hits": 6,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.02212
+    },
+    {
+      "episode": 845,
+      "reward": 6.688,
+      "hits": 2,
+      "scoredBy": "right",
+      "opponent": "self-play",
+      "epsilon": 0.04,
+      "avgLoss": 0.0207
+    },
+    {
+      "episode": 846,
+      "reward": 8.841,
+      "hits": 16,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.02169
+    },
+    {
+      "episode": 847,
+      "reward": -3.599,
+      "hits": 2,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.01883
+    },
+    {
+      "episode": 848,
+      "reward": -3.77,
+      "hits": 2,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.02295
+    },
+    {
+      "episode": 849,
+      "reward": -5.08,
+      "hits": 0,
+      "scoredBy": "left",
+      "opponent": "self-play",
+      "epsilon": 0.04,
+      "avgLoss": 0.01418
+    },
+    {
+      "episode": 850,
+      "reward": -5.074,
+      "hits": 0,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.02874
+    },
+    {
+      "episode": 851,
+      "reward": -5.049,
+      "hits": 0,
+      "scoredBy": "left",
+      "opponent": "self-play",
+      "epsilon": 0.04,
+      "avgLoss": 0.00923
+    },
+    {
+      "episode": 852,
+      "reward": 4.963,
+      "hits": 0,
+      "scoredBy": "right",
+      "opponent": "self-play",
+      "epsilon": 0.04,
+      "avgLoss": 0.02415
+    },
+    {
+      "episode": 853,
+      "reward": 0.006,
+      "hits": 6,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.02428
+    },
+    {
+      "episode": 854,
+      "reward": -5.21,
+      "hits": 0,
+      "scoredBy": "left",
+      "opponent": "self-play",
+      "epsilon": 0.04,
+      "avgLoss": 0.02287
+    },
+    {
+      "episode": 855,
+      "reward": -5.064,
+      "hits": 0,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.02914
+    },
+    {
+      "episode": 856,
+      "reward": -5.035,
+      "hits": 0,
+      "scoredBy": "left",
+      "opponent": "self-play",
+      "epsilon": 0.04,
+      "avgLoss": 0.01981
+    },
+    {
+      "episode": 857,
+      "reward": 5.908,
+      "hits": 1,
+      "scoredBy": "right",
+      "opponent": "self-play",
+      "epsilon": 0.04,
+      "avgLoss": 0.03637
+    },
+    {
+      "episode": 858,
+      "reward": 5.848,
+      "hits": 1,
+      "scoredBy": "right",
+      "opponent": "self-play",
+      "epsilon": 0.04,
+      "avgLoss": 0.02065
+    },
+    {
+      "episode": 859,
+      "reward": -4.202,
+      "hits": 1,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.0243
+    },
+    {
+      "episode": 860,
+      "reward": -5.064,
+      "hits": 0,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.01611
+    },
+    {
+      "episode": 861,
+      "reward": 5.86,
+      "hits": 1,
+      "scoredBy": "right",
+      "opponent": "self-play",
+      "epsilon": 0.04,
+      "avgLoss": 0.02023
+    },
+    {
+      "episode": 862,
+      "reward": -5.077,
+      "hits": 0,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.03035
+    },
+    {
+      "episode": 863,
+      "reward": 0.234,
+      "hits": 6,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.02502
+    },
+    {
+      "episode": 864,
+      "reward": 13.475,
+      "hits": 10,
+      "scoredBy": "right",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.02212
+    },
+    {
+      "episode": 865,
+      "reward": 1.644,
+      "hits": 8,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.02322
+    },
+    {
+      "episode": 866,
+      "reward": 0.948,
+      "hits": 7,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.02244
+    },
+    {
+      "episode": 867,
+      "reward": -5.048,
+      "hits": 0,
+      "scoredBy": "left",
+      "opponent": "self-play",
+      "epsilon": 0.04,
+      "avgLoss": 0.02807
+    },
+    {
+      "episode": 868,
+      "reward": -1.734,
+      "hits": 4,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.02577
+    },
+    {
+      "episode": 869,
+      "reward": -1.033,
+      "hits": 5,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.02203
+    },
+    {
+      "episode": 870,
+      "reward": -3.715,
+      "hits": 2,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.02459
+    },
+    {
+      "episode": 871,
+      "reward": 0.081,
+      "hits": 6,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.02094
+    },
+    {
+      "episode": 872,
+      "reward": -4.607,
+      "hits": 1,
+      "scoredBy": "left",
+      "opponent": "self-play",
+      "epsilon": 0.04,
+      "avgLoss": 0.03263
+    },
+    {
+      "episode": 873,
+      "reward": -1.049,
+      "hits": 5,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.01907
+    },
+    {
+      "episode": 874,
+      "reward": -1.984,
+      "hits": 4,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.02307
+    },
+    {
+      "episode": 875,
+      "reward": -5.603,
+      "hits": 0,
+      "scoredBy": "left",
+      "opponent": "self-play",
+      "epsilon": 0.04,
+      "avgLoss": 0.03244
+    },
+    {
+      "episode": 876,
+      "reward": 11.733,
+      "hits": 8,
+      "scoredBy": "right",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.02279
+    },
+    {
+      "episode": 877,
+      "reward": 0.245,
+      "hits": 6,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.02517
+    },
+    {
+      "episode": 878,
+      "reward": 5.847,
+      "hits": 1,
+      "scoredBy": "right",
+      "opponent": "self-play",
+      "epsilon": 0.04,
+      "avgLoss": 0.0222
+    },
+    {
+      "episode": 879,
+      "reward": -4.242,
+      "hits": 1,
+      "scoredBy": "left",
+      "opponent": "self-play",
+      "epsilon": 0.04,
+      "avgLoss": 0.01981
+    },
+    {
+      "episode": 880,
+      "reward": 1.699,
+      "hits": 8,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.02393
+    },
+    {
+      "episode": 881,
+      "reward": 4.958,
+      "hits": 0,
+      "scoredBy": "right",
+      "opponent": "self-play",
+      "epsilon": 0.04,
+      "avgLoss": 0.01598
+    },
+    {
+      "episode": 882,
+      "reward": 1.072,
+      "hits": 7,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.02511
+    },
+    {
+      "episode": 883,
+      "reward": 0.965,
+      "hits": 7,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.02059
+    },
+    {
+      "episode": 884,
+      "reward": 5.813,
+      "hits": 1,
+      "scoredBy": "right",
+      "opponent": "self-play",
+      "epsilon": 0.04,
+      "avgLoss": 0.02244
+    },
+    {
+      "episode": 885,
+      "reward": 4.958,
+      "hits": 0,
+      "scoredBy": "right",
+      "opponent": "self-play",
+      "epsilon": 0.04,
+      "avgLoss": 0.02379
+    },
+    {
+      "episode": 886,
+      "reward": -5.036,
+      "hits": 0,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.0215
+    },
+    {
+      "episode": 887,
+      "reward": 6.329,
+      "hits": 2,
+      "scoredBy": "right",
+      "opponent": "self-play",
+      "epsilon": 0.04,
+      "avgLoss": 0.02431
+    },
+    {
+      "episode": 888,
+      "reward": -1.558,
+      "hits": 4,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.02031
+    },
+    {
+      "episode": 889,
+      "reward": 0.48,
+      "hits": 7,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.02066
+    },
+    {
+      "episode": 890,
+      "reward": 5.851,
+      "hits": 1,
+      "scoredBy": "right",
+      "opponent": "self-play",
+      "epsilon": 0.04,
+      "avgLoss": 0.03415
+    },
+    {
+      "episode": 891,
+      "reward": -0.885,
+      "hits": 5,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.01904
+    },
+    {
+      "episode": 892,
+      "reward": 5.853,
+      "hits": 1,
+      "scoredBy": "right",
+      "opponent": "self-play",
+      "epsilon": 0.04,
+      "avgLoss": 0.02414
+    },
+    {
+      "episode": 893,
+      "reward": -5.142,
+      "hits": 0,
+      "scoredBy": "left",
+      "opponent": "self-play",
+      "epsilon": 0.04,
+      "avgLoss": 0.02653
+    },
+    {
+      "episode": 894,
+      "reward": 5.895,
+      "hits": 1,
+      "scoredBy": "right",
+      "opponent": "self-play",
+      "epsilon": 0.04,
+      "avgLoss": 0.02821
+    },
+    {
+      "episode": 895,
+      "reward": 6.65,
+      "hits": 13,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.02093
+    },
+    {
+      "episode": 896,
+      "reward": 1.386,
+      "hits": 8,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.0207
+    },
+    {
+      "episode": 897,
+      "reward": 2.267,
+      "hits": 9,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.02429
+    },
+    {
+      "episode": 898,
+      "reward": 0.876,
+      "hits": 7,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.01981
+    },
+    {
+      "episode": 899,
+      "reward": 7.957,
+      "hits": 15,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.02134
+    },
+    {
+      "episode": 900,
+      "reward": -4.209,
+      "hits": 1,
+      "scoredBy": "left",
+      "opponent": "hard",
+      "epsilon": 0.04,
+      "avgLoss": 0.02187
+    }
+  ]
+}

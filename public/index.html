@@ -3,14 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Pong — Mi primer juego con Node.js</title>
+    <title>Pong — IA con Deep Q-Network (Node.js)</title>
     <link rel="stylesheet" href="/style.css" />
   </head>
   <body>
     <main class="container">
       <header class="header">
         <div>
-          <p class="badge">NODE.JS + HTML5 CANVAS</p>
+          <p class="badge">NODE.JS + HTML5 CANVAS + DOUBLE DQN</p>
           <h1>PONG</h1>
         </div>
 
@@ -20,15 +20,17 @@
             <select id="mode-select">
               <option value="1p" selected>1 Jugador (vs IA)</option>
               <option value="2p">2 Jugadores (Local)</option>
+              <option value="ai-vs-ai">IA Entrenada vs IA</option>
             </select>
           </div>
 
           <div class="control-group" id="difficulty-group">
-            <label for="difficulty-select">Dificultad</label>
+            <label for="difficulty-select" id="difficulty-label">Oponente</label>
             <select id="difficulty-select">
-              <option value="easy">Fácil</option>
-              <option value="normal" selected>Normal</option>
-              <option value="hard">Difícil</option>
+              <option value="easy">Fácil (Clásica)</option>
+              <option value="normal">Normal (Clásica)</option>
+              <option value="hard">Difícil (Clásica)</option>
+              <option value="trained" selected>IA Entrenada (DQN)</option>
             </select>
           </div>
 
@@ -51,7 +53,7 @@
         </div>
         <div class="score-target">Primero a <strong>7</strong></div>
         <div class="score-card player-right">
-          <span class="score-label" id="right-label">IA</span>
+          <span class="score-label" id="right-label">IA DQN</span>
           <span class="score-value" id="right-score">0</span>
         </div>
       </section>
@@ -79,6 +81,29 @@
           <strong>Reiniciar:</strong> R
         </span>
       </footer>
+
+      <section class="ai-telemetry" id="ai-telemetry" aria-label="Telemetría de Red Neuronal">
+        <div class="ai-telemetry-header">
+          <span class="ai-badge" id="ai-status-badge">Cargando modelo DQN...</span>
+          <span class="ai-action-pill">
+            Decisión DQN: <strong id="ai-action-label">—</strong>
+          </span>
+        </div>
+        <div class="q-values-grid">
+          <div class="q-item" data-action="0">
+            <span>Q(Subir)</span>
+            <strong id="q-val-0">0.00</strong>
+          </div>
+          <div class="q-item" data-action="1">
+            <span>Q(Quieto)</span>
+            <strong id="q-val-1">0.00</strong>
+          </div>
+          <div class="q-item" data-action="2">
+            <span>Q(Bajar)</span>
+            <strong id="q-val-2">0.00</strong>
+          </div>
+        </div>
+      </section>
     </main>
 
     <script type="module" src="/game.js"></script>

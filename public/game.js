@@ -1,9 +1,23 @@
+import { ACTION_NAMES, QNetwork, selectGreedyAction } from './ai-agent.js';
+import {
+  BALL_RADIUS,
+  clampPaddle,
+  createGameState,
+  HEIGHT,
+  PADDLE_HEIGHT,
+  PADDLE_WIDTH,
+  resetMatch,
+  stepPhysics,
+  WIDTH,
+} from './physics.js';
+
 const canvas = document.getElementById('pong-canvas');
 const ctx = canvas.getContext('2d');
 
 const modeSelect = document.getElementById('mode-select');
 const difficultySelect = document.getElementById('difficulty-select');
 const difficultyGroup = document.getElementById('difficulty-group');
+const difficultyLabel = document.getElementById('difficulty-label');
 const soundBtn = document.getElementById('sound-btn');
 const pauseBtn = document.getElementById('pause-btn');
 const restartBtn = document.getElementById('restart-btn');
@@ -19,25 +33,15 @@ const overlay = document.getElementById('overlay');
 const overlayTitle = document.getElementById('overlay-title');
 const overlaySubtitle = document.getElementById('overlay-subtitle');
 
-const WIDTH = canvas.width;
-const HEIGHT = canvas.height;
-const WIN_SCORE = 7;
-
-const PADDLE_WIDTH = 14;
-const PADDLE_HEIGHT = 96;
-const PADDLE_MARGIN = 24;
-const PADDLE_SPEED = 460;
-
-const BALL_RADIUS = 9;
-const BALL_BASE_SPEED = 430;
-const BALL_MAX_SPEED = 780;
-const BALL_SPEED_INCREMENT = 26;
-
-const AI_SETTINGS = {
-  easy: { maxSpeed: 290, deadzone: 24 },
-  normal: { maxSpeed: 390, deadzone: 14 },
-  hard: { maxSpeed: 500, deadzone: 6 },
-};
+const aiTelemetryEl = document.getElementById('ai-telemetry');
+const aiStatusBadge = document.getElementById('ai-status-badge');
+const aiActionLabel = document.getElementById('ai-action-label');
+const qValueEls = [
+  document.getElementById('q-val-0'),
+  document.getElementById('q-val-1'),
+  document.getElementById('q-val-2'),
+];
+const qItemEls = Array.from(document.querySelectorAll('.q-item'));
 
 let audioCtx = null;
 let soundEnabled = true;
@@ -66,41 +70,70 @@ function playBeep(frequency, duration = 0.07, type = 'square', volume = 0.08) {
   }
 }
 
-const state = {
-  mode: '1p',
-  difficulty: 'normal',
-  status: 'ready', // 'ready' | 'playing' | 'paused' | 'gameover'
-  leftScore: 0,
-  rightScore: 0,
-  servePauseTimer: 0,
-  particles: [],
-  leftPaddle: {
-    x: PADDLE_MARGIN,
-    y: (HEIGHT - PADDLE_HEIGHT) / 2,
-    vy: 0,
-  },
-  rightPaddle: {
-    x: WIDTH - PADDLE_MARGIN - PADDLE_WIDTH,
-    y: (HEIGHT - PADDLE_HEIGHT) / 2,
-    vy: 0,
-  },
-  ball: {
-    x: WIDTH / 2,
-    y: HEIGHT / 2,
-    vx: BALL_BASE_SPEED,
-    vy: 0,
-    speed: BALL_BASE_SPEED,
-    trail: [],
-  },
-};
-
+const state = createGameState({ mode: modeSelect.value, difficulty: difficultySelect.value });
+let particles = [];
 const keys = new Set();
+
+// Trained DQN model state (decides at 30 Hz to match training frameSkip=2 at 60 FPS)
+const AI_DECISION_INTERVAL = 1 / 30;
+let trainedNetwork = null;
+let trainedMetadata = null;
+let aiLoadFailed = false;
+let aiDecisionTimer = 0;
+let cachedRightDecision = { actionIndex: 1, dir: 0, qValues: [0, 0, 0] };
+let cachedLeftDecision = { actionIndex: 1, dir: 0, qValues: [0, 0, 0] };
+
+async function loadTrainedModel() {
+  try {
+    const res = await fetch('/ai-model.json', { cache: 'no-store' });
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+    const json = await res.json();
+    trainedNetwork = QNetwork.fromJSON(json);
+    trainedMetadata = json.metadata || null;
+    aiLoadFailed = false;
+    updateTelemetryBanner();
+  } catch (err) {
+    aiLoadFailed = true;
+    aiStatusBadge.textContent = `No se pudo cargar /ai-model.json (${err.message}). Ejecuta "npm run train".`;
+    aiStatusBadge.classList.add('error');
+  }
+}
+
+function updateTelemetryBanner() {
+  if (aiLoadFailed) return;
+  if (!trainedNetwork) {
+    aiStatusBadge.textContent = 'Cargando modelo DQN...';
+    aiStatusBadge.classList.remove('error');
+    return;
+  }
+
+  const arch = trainedNetwork.layerSizes.join('→');
+  const hardBench = trainedMetadata?.benchmark?.find((b) => b.difficulty === 'hard');
+  const hardText = hardBench ? ` • vs Difícil: ${(hardBench.winRate * 100).toFixed(1)}%` : '';
+  aiStatusBadge.textContent = `Red Neuronal DQN (${arch})${hardText}`;
+  aiStatusBadge.classList.remove('error');
+}
+
+function renderTelemetryDecision(decision) {
+  if (!decision) return;
+  aiActionLabel.textContent = ACTION_NAMES[decision.actionIndex] ?? '—';
+  for (let i = 0; i < 3; i += 1) {
+    qValueEls[i].textContent = Number(decision.qValues[i] || 0).toFixed(2);
+    qItemEls[i].classList.toggle('active', i === decision.actionIndex);
+  }
+}
+
+function isTrainedRightActive() {
+  return state.mode === 'ai-vs-ai' || (state.mode === '1p' && state.difficulty === 'trained');
+}
 
 function spawnParticles(x, y, color, count = 10) {
   for (let i = 0; i < count; i += 1) {
     const angle = Math.random() * Math.PI * 2;
     const speed = 70 + Math.random() * 180;
-    state.particles.push({
+    particles.push({
       x,
       y,
       vx: Math.cos(angle) * speed,
@@ -113,22 +146,35 @@ function spawnParticles(x, y, color, count = 10) {
   }
 }
 
-function resetBall(direction = 1) {
-  const angle = (Math.random() * 0.7 - 0.35); // Entre -20° y +20°
-  state.ball.x = WIDTH / 2;
-  state.ball.y = HEIGHT / 2;
-  state.ball.speed = BALL_BASE_SPEED;
-  state.ball.vx = Math.cos(angle) * BALL_BASE_SPEED * direction;
-  state.ball.vy = Math.sin(angle) * BALL_BASE_SPEED;
-  state.ball.trail = [];
-  state.servePauseTimer = 0.45;
+function getOpponentName(diff) {
+  switch (diff) {
+    case 'easy':
+      return 'IA FÁCIL';
+    case 'normal':
+      return 'IA NORMAL';
+    case 'hard':
+      return 'IA DIFÍCIL';
+    case 'trained':
+      return 'IA DQN';
+    default:
+      return 'IA';
+  }
 }
 
 function updateScoreboard() {
   leftScoreEl.textContent = String(state.leftScore);
   rightScoreEl.textContent = String(state.rightScore);
-  leftLabel.textContent = 'JUGADOR 1';
-  rightLabel.textContent = state.mode === '1p' ? 'IA' : 'JUGADOR 2';
+
+  if (state.mode === '1p') {
+    leftLabel.textContent = 'JUGADOR 1';
+    rightLabel.textContent = getOpponentName(state.difficulty);
+  } else if (state.mode === '2p') {
+    leftLabel.textContent = 'JUGADOR 1';
+    rightLabel.textContent = 'JUGADOR 2';
+  } else {
+    leftLabel.textContent = getOpponentName(state.difficulty);
+    rightLabel.textContent = 'IA DQN';
+  }
 }
 
 function showOverlay(title, subtitle, buttonLabel) {
@@ -143,25 +189,26 @@ function hideOverlay() {
 }
 
 function resetGame(autoStart = false) {
-  state.leftScore = 0;
-  state.rightScore = 0;
-  state.leftPaddle.y = (HEIGHT - PADDLE_HEIGHT) / 2;
-  state.rightPaddle.y = (HEIGHT - PADDLE_HEIGHT) / 2;
-  state.particles = [];
-  resetBall(Math.random() < 0.5 ? 1 : -1);
+  particles = [];
+  aiDecisionTimer = 0;
+  cachedRightDecision = { actionIndex: 1, dir: 0, qValues: [0, 0, 0] };
+  cachedLeftDecision = { actionIndex: 1, dir: 0, qValues: [0, 0, 0] };
+  resetMatch(state, { autoStart });
   updateScoreboard();
 
   if (autoStart) {
-    state.status = 'playing';
     pauseBtn.textContent = 'Pausar';
     hideOverlay();
   } else {
-    state.status = 'ready';
     pauseBtn.textContent = 'Pausar';
-    const subtitle =
-      state.mode === '1p'
-        ? 'Usa <strong>W / S</strong>, las flechas <strong>↑ / ↓</strong> o el ratón para mover tu paleta.'
-        : 'Jugador 1 usa <strong>W / S</strong> y Jugador 2 usa <strong>↑ / ↓</strong>.';
+    let subtitle = '';
+    if (state.mode === '1p') {
+      subtitle = 'Usa <strong>W / S</strong>, las flechas <strong>↑ / ↓</strong> o el ratón para mover tu paleta.';
+    } else if (state.mode === '2p') {
+      subtitle = 'Jugador 1 usa <strong>W / S</strong> y Jugador 2 usa <strong>↑ / ↓</strong>.';
+    } else {
+      subtitle = 'Modo demostración: observa a la <strong>IA Entrenada (DQN)</strong> jugar contra el rival seleccionado.';
+    }
     showOverlay('¡Listo para jugar!', subtitle, 'Comenzar partida');
   }
 }
@@ -178,108 +225,48 @@ function togglePause() {
   }
 }
 
-function clampPaddle(paddle) {
-  if (paddle.y < 0) paddle.y = 0;
-  if (paddle.y > HEIGHT - PADDLE_HEIGHT) {
-    paddle.y = HEIGHT - PADDLE_HEIGHT;
-  }
-}
-
 function updateControlsUI() {
   if (state.mode === '1p') {
     difficultyGroup.style.display = 'flex';
+    difficultyLabel.textContent = 'Oponente';
     controlsHint.innerHTML =
       '<strong>1 Jugador:</strong> W/S, ↑/↓ o ratón &nbsp;•&nbsp; <strong>Pausa:</strong> Espacio &nbsp;•&nbsp; <strong>Reiniciar:</strong> R';
-  } else {
+  } else if (state.mode === '2p') {
     difficultyGroup.style.display = 'none';
     controlsHint.innerHTML =
       '<strong>Jugador 1:</strong> W/S &nbsp;•&nbsp; <strong>Jugador 2:</strong> ↑/↓ &nbsp;•&nbsp; <strong>Pausa:</strong> Espacio &nbsp;•&nbsp; <strong>Reiniciar:</strong> R';
+  } else {
+    difficultyGroup.style.display = 'flex';
+    difficultyLabel.textContent = 'Rival Izq.';
+    controlsHint.innerHTML =
+      '<strong>Modo Demo:</strong> IA DQN (derecha) vs Rival (izquierda) &nbsp;•&nbsp; <strong>Pausa:</strong> Espacio &nbsp;•&nbsp; <strong>Reiniciar:</strong> R';
   }
+
+  aiTelemetryEl.classList.toggle('hidden', !isTrainedRightActive());
   updateScoreboard();
 }
 
-function updatePaddles(dt) {
-  let leftDir = 0;
-  if (keys.has('KeyW') || (state.mode === '1p' && keys.has('ArrowUp'))) leftDir -= 1;
-  if (keys.has('KeyS') || (state.mode === '1p' && keys.has('ArrowDown'))) leftDir += 1;
-
-  state.leftPaddle.vy = leftDir * PADDLE_SPEED;
-  state.leftPaddle.y += state.leftPaddle.vy * dt;
-  clampPaddle(state.leftPaddle);
-
-  if (state.mode === '2p') {
-    let rightDir = 0;
-    if (keys.has('ArrowUp')) rightDir -= 1;
-    if (keys.has('ArrowDown')) rightDir += 1;
-    state.rightPaddle.vy = rightDir * PADDLE_SPEED;
-    state.rightPaddle.y += state.rightPaddle.vy * dt;
-  } else {
-    const ai = AI_SETTINGS[state.difficulty];
-    const paddleCenter = state.rightPaddle.y + PADDLE_HEIGHT / 2;
-    const targetY = state.ball.vx > 0 ? state.ball.y : HEIGHT / 2;
-    const diff = targetY - paddleCenter;
-
-    if (Math.abs(diff) > ai.deadzone) {
-      const dir = Math.sign(diff);
-      const step = Math.min(Math.abs(diff), ai.maxSpeed * dt);
-      state.rightPaddle.y += dir * step;
-    }
-  }
-
-  clampPaddle(state.rightPaddle);
-}
-
-function handlePaddleCollision(paddle, isLeft) {
-  const ball = state.ball;
-  const withinY =
-    ball.y + BALL_RADIUS >= paddle.y &&
-    ball.y - BALL_RADIUS <= paddle.y + PADDLE_HEIGHT;
-
-  if (!withinY) return false;
-
-  if (isLeft && ball.vx < 0 && ball.x - BALL_RADIUS <= paddle.x + PADDLE_WIDTH && ball.x >= paddle.x) {
-    const relativeIntersect = (ball.y - (paddle.y + PADDLE_HEIGHT / 2)) / (PADDLE_HEIGHT / 2);
-    const clamped = Math.max(-1, Math.min(1, relativeIntersect));
-    const bounceAngle = clamped * (Math.PI / 3.4); // Hasta ~53°
-
-    ball.speed = Math.min(BALL_MAX_SPEED, ball.speed + BALL_SPEED_INCREMENT);
-    ball.vx = Math.cos(bounceAngle) * ball.speed;
-    ball.vy = Math.sin(bounceAngle) * ball.speed;
-    ball.x = paddle.x + PADDLE_WIDTH + BALL_RADIUS;
-
-    spawnParticles(ball.x, ball.y, '#38bdf8', 12);
-    playBeep(520, 0.06, 'square', 0.08);
-    return true;
-  }
-
-  if (!isLeft && ball.vx > 0 && ball.x + BALL_RADIUS >= paddle.x && ball.x <= paddle.x + PADDLE_WIDTH) {
-    const relativeIntersect = (ball.y - (paddle.y + PADDLE_HEIGHT / 2)) / (PADDLE_HEIGHT / 2);
-    const clamped = Math.max(-1, Math.min(1, relativeIntersect));
-    const bounceAngle = clamped * (Math.PI / 3.4);
-
-    ball.speed = Math.min(BALL_MAX_SPEED, ball.speed + BALL_SPEED_INCREMENT);
-    ball.vx = -Math.cos(bounceAngle) * ball.speed;
-    ball.vy = Math.sin(bounceAngle) * ball.speed;
-    ball.x = paddle.x - BALL_RADIUS;
-
-    spawnParticles(ball.x, ball.y, '#fbbf24', 12);
-    playBeep(440, 0.06, 'square', 0.08);
-    return true;
-  }
-
-  return false;
-}
-
 function updateParticles(dt) {
-  for (let i = state.particles.length - 1; i >= 0; i -= 1) {
-    const p = state.particles[i];
+  for (let i = particles.length - 1; i >= 0; i -= 1) {
+    const p = particles[i];
     p.x += p.vx * dt;
     p.y += p.vy * dt;
     p.life -= dt;
     if (p.life <= 0) {
-      state.particles.splice(i, 1);
+      particles.splice(i, 1);
     }
   }
+}
+
+function getWinnerMessage(scoredBy) {
+  if (state.mode === '1p') {
+    if (scoredBy === 'left') return '¡Ganaste la partida!';
+    return state.difficulty === 'trained' ? 'La IA DQN ganó la partida' : 'La IA ganó la partida';
+  }
+  if (state.mode === '2p') {
+    return scoredBy === 'left' ? '¡Ganó el Jugador 1!' : '¡Ganó el Jugador 2!';
+  }
+  return scoredBy === 'right' ? '¡Ganó la IA Entrenada (DQN)!' : `¡Ganó ${getOpponentName(state.difficulty)}!`;
 }
 
 function update(dt) {
@@ -287,62 +274,98 @@ function update(dt) {
 
   if (state.status !== 'playing') return;
 
-  updatePaddles(dt);
+  let leftDir = 0;
+  let rightDir = 0;
+  let leftControl = 'manual';
+  let rightControl = 'heuristic';
+  let leftDifficulty = state.difficulty;
+  let rightDifficulty = state.difficulty;
 
-  if (state.servePauseTimer > 0) {
-    state.servePauseTimer -= dt;
-    return;
+  // Refresh DQN decisions at 30 Hz to match training dynamics
+  aiDecisionTimer -= dt;
+  if (aiDecisionTimer <= 0 && trainedNetwork) {
+    aiDecisionTimer = AI_DECISION_INTERVAL;
+    if (isTrainedRightActive()) {
+      cachedRightDecision = selectGreedyAction(trainedNetwork, state, 'right');
+      renderTelemetryDecision(cachedRightDecision);
+    }
+    if (state.mode === 'ai-vs-ai' && state.difficulty === 'trained') {
+      cachedLeftDecision = selectGreedyAction(trainedNetwork, state, 'left');
+    }
   }
 
-  const ball = state.ball;
-  ball.trail.push({ x: ball.x, y: ball.y });
-  if (ball.trail.length > 8) ball.trail.shift();
+  if (state.mode === '1p') {
+    if (keys.has('KeyW') || keys.has('ArrowUp')) leftDir -= 1;
+    if (keys.has('KeyS') || keys.has('ArrowDown')) leftDir += 1;
+    leftControl = 'manual';
 
-  ball.x += ball.vx * dt;
-  ball.y += ball.vy * dt;
+    if (state.difficulty === 'trained' && trainedNetwork) {
+      rightControl = 'manual';
+      rightDir = cachedRightDecision.dir;
+    } else {
+      rightControl = 'heuristic';
+      rightDifficulty = state.difficulty === 'trained' ? 'hard' : state.difficulty;
+    }
+  } else if (state.mode === '2p') {
+    if (keys.has('KeyW')) leftDir -= 1;
+    if (keys.has('KeyS')) leftDir += 1;
+    if (keys.has('ArrowUp')) rightDir -= 1;
+    if (keys.has('ArrowDown')) rightDir += 1;
+    leftControl = 'manual';
+    rightControl = 'manual';
+  } else {
+    // ai-vs-ai demo mode
+    if (state.difficulty === 'trained' && trainedNetwork) {
+      leftControl = 'manual';
+      leftDir = cachedLeftDecision.dir;
+    } else {
+      leftControl = 'heuristic';
+      leftDifficulty = state.difficulty === 'trained' ? 'hard' : state.difficulty;
+    }
 
-  // Rebote en bordes superior e inferior
-  if (ball.y - BALL_RADIUS <= 0) {
-    ball.y = BALL_RADIUS;
-    ball.vy = Math.abs(ball.vy);
-    playBeep(320, 0.04, 'triangle', 0.07);
-  } else if (ball.y + BALL_RADIUS >= HEIGHT) {
-    ball.y = HEIGHT - BALL_RADIUS;
-    ball.vy = -Math.abs(ball.vy);
-    playBeep(320, 0.04, 'triangle', 0.07);
+    if (trainedNetwork) {
+      rightControl = 'manual';
+      rightDir = cachedRightDecision.dir;
+    } else {
+      rightControl = 'heuristic';
+      rightDifficulty = 'hard';
+    }
   }
 
-  // Colisión con paletas
-  handlePaddleCollision(state.leftPaddle, true);
-  handlePaddleCollision(state.rightPaddle, false);
+  const events = stepPhysics(state, dt, {
+    leftDir,
+    rightDir,
+    leftControl,
+    rightControl,
+    leftDifficulty,
+    rightDifficulty,
+    recordTrail: true,
+  });
 
-  // Puntos
-  if (ball.x + BALL_RADIUS < 0) {
-    state.rightScore += 1;
+  if (events.wallBounce) {
+    playBeep(320, 0.04, 'triangle', 0.07);
+  }
+  if (events.hitLeft && events.hitPos) {
+    spawnParticles(events.hitPos.x, events.hitPos.y, '#38bdf8', 12);
+    playBeep(520, 0.06, 'square', 0.08);
+  }
+  if (events.hitRight && events.hitPos) {
+    spawnParticles(events.hitPos.x, events.hitPos.y, '#fbbf24', 12);
+    playBeep(440, 0.06, 'square', 0.08);
+  }
+
+  if (events.scoredBy) {
     updateScoreboard();
-    playBeep(220, 0.18, 'sawtooth', 0.09);
-
-    if (state.rightScore >= WIN_SCORE) {
-      state.status = 'gameover';
-      const winner = state.mode === '1p' ? 'La IA ganó la partida' : '¡Ganó el Jugador 2!';
-      showOverlay(winner, `Marcador final: ${state.leftScore} - ${state.rightScore}`, 'Jugar de nuevo');
-      return;
+    if (events.scoredBy === 'right') {
+      playBeep(220, 0.18, 'sawtooth', 0.09);
+    } else {
+      playBeep(660, 0.16, 'triangle', 0.1);
     }
 
-    resetBall(-1);
-  } else if (ball.x - BALL_RADIUS > WIDTH) {
-    state.leftScore += 1;
-    updateScoreboard();
-    playBeep(660, 0.16, 'triangle', 0.1);
-
-    if (state.leftScore >= WIN_SCORE) {
-      state.status = 'gameover';
-      const winner = state.mode === '1p' ? '¡Ganaste la partida!' : '¡Ganó el Jugador 1!';
+    if (events.gameOver) {
+      const winner = getWinnerMessage(events.scoredBy);
       showOverlay(winner, `Marcador final: ${state.leftScore} - ${state.rightScore}`, 'Jugar de nuevo');
-      return;
     }
-
-    resetBall(1);
   }
 }
 
@@ -412,7 +435,7 @@ function draw() {
   ctx.restore();
 
   // Partículas
-  state.particles.forEach((p) => {
+  particles.forEach((p) => {
     const alpha = Math.max(0, p.life / p.maxLife);
     ctx.globalAlpha = alpha;
     ctx.fillStyle = p.color;
@@ -504,14 +527,20 @@ soundBtn.addEventListener('click', () => {
 
 modeSelect.addEventListener('change', () => {
   state.mode = modeSelect.value;
+  if (state.mode === 'ai-vs-ai' && state.difficulty === 'trained') {
+    difficultySelect.value = 'hard';
+    state.difficulty = 'hard';
+  }
   updateControlsUI();
   resetGame(false);
 });
 
 difficultySelect.addEventListener('change', () => {
   state.difficulty = difficultySelect.value;
+  updateControlsUI();
 });
 
 updateControlsUI();
 resetGame(false);
+loadTrainedModel();
 requestAnimationFrame(loop);

@@ -5,6 +5,8 @@
   "type": "module",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "train": "node ai/train.js",
+    "eval": "node ai/evaluate.js"
   }
 }
